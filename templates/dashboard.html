@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fall Detection - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #0f3460 0%, #e94560 100%);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .navbar h1 {
+            color: white;
+            font-size: 24px;
+        }
+        
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .navbar .user-info span {
+            color: white;
+            font-size: 16px;
+        }
+        
+        .navbar .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .upload-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+        
+        .upload-section h2 {
+            color: #0f3460;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .upload-section p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #0f3460;
+            border-radius: 15px;
+            padding: 50px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            background: #e8f4f8;
+            border-color: #e94560;
+        }
+        
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .upload-hint {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .btn {
+            padding: 16px 40px;
+            background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .alert {
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .alert-error {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            border: none;
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, #26de81 0%, #20bf6b 100%);
+            color: white;
+            border: none;
+        }
+        
+        .alert-info {
+            background: linear-gradient(135deg, #45aaf2 0%, #2d98da 100%);
+            color: white;
+            border: none;
+        }
+        
+        .result-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-section h2 {
+            color: #0f3460;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .result-card {
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .result-card.fall-detected {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+        
+        .result-card.no-fall {
+            background: linear-gradient(135deg, #26de81 0%, #20bf6b 100%);
+            color: white;
+        }
+        
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .result-message {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .result-detail {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .video-container {
+            margin-top: 30px;
+        }
+        
+        .video-container h3 {
+            color: #0f3460;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .video-container video {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .info-card h3 {
+            color: #0f3460;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .info-card p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #e94560;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+            border-radius: 5px;
+            animation: progress 2s ease-in-out infinite;
+        }
+        
+        @keyframes progress {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>⚠️ Fall Detection System</h1>
+        <div class="user-info">
+            <span>Welcome, {{ username }}!</span>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="info-cards">
+            <div class="info-card">
+                <h3>🎯 How It Works</h3>
+                <p>Upload a video to analyze motion patterns and detect potential falls using advanced computer vision algorithms.</p>
+            </div>
+            <div class="info-card">
+                <h3>📹 Supported Formats</h3>
+                <p>MP4, AVI, MOV, MKV - Upload videos up to 50MB for instant analysis.</p>
+            </div>
+            <div class="info-card">
+                <h3>🔔 Alert System</h3>
+                <p>Get instant alerts when a fall is detected in your uploaded video.</p>
+            </div>
+        </div>
+        
+        <div class="upload-section">
+            <h2>📤 Upload Video for Analysis</h2>
+            <p>Select a video file to detect falls using OpenCV motion detection</p>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                <label class="upload-area" for="video">
+                    <input type="file" id="video" name="video" accept="video/*" required>
+                    <div class="upload-icon">🎬</div>
+                    <div class="upload-text">Click to select video or drag and drop</div>
+                    <div class="upload-hint">Supported: MP4, AVI, MOV, MKV (Max 50MB)</div>
+                </label>
+                <button type="submit" class="btn" id="submitBtn">Analyze Video for Falls</button>
+            </form>
+            
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Analyzing video for fall detection...</p>
+                <div class="progress-bar">
+                    <div class="progress-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+        
+        {% if result %}
+        <div class="result-section">
+            <h2>📊 Analysis Results</h2>
+            
+            <div class="result-card {% if result.is_fall %}fall-detected{% else %}no-fall{% endif %}">
+                <div class="result-icon">
+                    {% if result.is_fall %}⚠️{% else %}✅{% endif %}
+                </div>
+                <div class="result-message">{{ result.message }}</div>
+                <div class="result-detail">
+                    {% if result.is_fall %}
+                        A fall has been detected in the video. Immediate attention may be required!
+                    {% else %}
+                        No fall was detected in the video. The person appears to be safe.
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if result.output_video %}
+            <div class="video-container">
+                <h3>📹 Processed Video with Detection</h3>
+                <video controls>
+                    <source src="{{ url_for('static', filename='uploads/' + result.output_video) }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', function() {
+            const fileInput = document.getElementById('video');
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            
+            if (fileInput.files.length > 0) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Analyzing...';
+                loading.style.display = 'block';
+            }
+        });
+        
+        document.getElementById('video').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                document.querySelector('.upload-text').textContent = 'Selected: ' + fileName;
+            }
+        });
+    </script>
+</body>
+</html>
