@@ -1,5 +1,4 @@
 # Fall Detection System
-
 A web-based fall detection system using Flask and OpenCV motion detection.
 
 ## Features
