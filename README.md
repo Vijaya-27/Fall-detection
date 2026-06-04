@@ -67,7 +67,3 @@ The fall detection system uses OpenCV's background subtraction algorithm to dete
 - **Computer Vision**: OpenCV
 - **Frontend**: HTML, CSS, JavaScript
 - **Motion Detection**: Background Subtraction MOG2
-
-## License
-
-MIT License
